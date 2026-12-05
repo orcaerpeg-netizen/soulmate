@@ -257,7 +257,10 @@ export default function SoulmateDeliveryPage() {
     };
 
     pollOrder();
-    const interval = setInterval(pollOrder, 3000);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      pollOrder();
+    }, 8000);
     return () => clearInterval(interval);
   }, [trackedOrderId]);
 

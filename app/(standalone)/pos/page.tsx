@@ -502,9 +502,18 @@ export default function PosTerminalPage() {
   useEffect(() => {
     if (currentUser) {
       loadPosData();
-      // Fast 3-second real-time auto-refresh for POS tables, hall QR orders & delivery queue
-      const interval = setInterval(loadPosData, 3000);
-      return () => clearInterval(interval);
+      const interval = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        loadPosData();
+      }, 8000);
+      const onVis = () => {
+        if (typeof document !== "undefined" && !document.hidden) loadPosData();
+      };
+      document.addEventListener("visibilitychange", onVis);
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener("visibilitychange", onVis);
+      };
     }
   }, [currentUser, activeOutletId]);
 

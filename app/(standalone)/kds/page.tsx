@@ -89,9 +89,18 @@ export default function KdsScreenPage() {
 
   useEffect(() => {
     fetchKdsTickets();
-    // Ultra-fast 2.5-second live polling for KDS barista station
-    const interval = setInterval(fetchKdsTickets, 2500);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      fetchKdsTickets();
+    }, 6000);
+    const onVis = () => {
+      if (typeof document !== "undefined" && !document.hidden) fetchKdsTickets();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [stationFilter, soundEnabled]);
 
   // Repeating loud embedded bell every 2.8 seconds until barista responds to QUEUED tickets!

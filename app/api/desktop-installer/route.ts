@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
  * exact live deployed Soulmate URL (no hardcoded old domain!).
  */
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || "https://soulmate-navy.vercel.app";
+  const fwdHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const proto = req.headers.get("x-forwarded-proto") || (fwdHost?.includes("localhost") ? "http" : "https");
+  const origin = fwdHost
+    ? `${proto}://${fwdHost}`
+    : process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || "https://soulmate-navy.vercel.app";
   const cleanOrigin = origin.replace(/\/+$/, "");
 
   const psScript = `
