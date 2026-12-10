@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { X, Printer, QrCode, Coffee, Copy, Check } from "lucide-react";
+import QRCode from "qrcode";
 
 interface CardQRModalProps {
   isOpen: boolean;
@@ -12,28 +13,61 @@ interface CardQRModalProps {
   activeTable?: string;
 }
 
+const DEFAULT_SOULMATE_URL = "https://soulmate-beryl.vercel.app";
+
 export default function CardQRModal({
   isOpen,
   onClose,
-  soulmatePhone = "01271673463",
 }: CardQRModalProps) {
-  const [origin, setOrigin] = useState(
-    (process.env.NEXT_PUBLIC_APP_URL || "https://soulmate-navy.vercel.app").replace(/\/+$/, "")
-  );
+  const [origin, setOrigin] = useState(() => {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      return window.location.origin.replace(/\/+$/, "");
+    }
+    return (process.env.NEXT_PUBLIC_APP_URL || DEFAULT_SOULMATE_URL).replace(/\/+$/, "");
+  });
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
+  const landingUrl = `${origin}/`;
+  const qrImgSrc =
+    qrDataUrl ||
+    `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&color=1c130d&bgcolor=fffdf8&data=${encodeURIComponent(
+      landingUrl
+    )}`;
+
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setOrigin(window.location.origin);
+    if (typeof window !== "undefined" && window.location?.origin) {
+      setOrigin(window.location.origin.replace(/\/+$/, ""));
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
-  const landingUrl = `${origin}/`;
-  const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&color=1c130d&bgcolor=fffdf8&data=${encodeURIComponent(
-    landingUrl
-  )}`;
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(landingUrl, {
+      width: 420,
+      margin: 2,
+      color: { dark: "#1c130d", light: "#fffdf8" },
+      errorCorrectionLevel: "M",
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [landingUrl]);
+
+  if (!isOpen) return null;
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(landingUrl).catch(() => {});
@@ -155,9 +189,13 @@ export default function CardQRModal({
   return (
     <div
       dir="rtl"
+      onClick={onClose}
       className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-md rounded-3xl bg-[#15110f] border border-amber-500/35 text-amber-50 shadow-2xl overflow-hidden">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-3xl bg-[#15110f] border border-amber-500/35 text-amber-50 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
+      >
         <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-amber-500/10">
           <div className="flex items-center gap-2">
             <QrCode className="w-5 h-5 text-amber-400" />
@@ -166,7 +204,8 @@ export default function CardQRModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100"
+            aria-label="إغلاق"
+            className="p-2 rounded-xl bg-white/15 hover:bg-rose-500 hover:text-white text-amber-100 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

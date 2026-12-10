@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const proto = req.headers.get("x-forwarded-proto") || (fwdHost?.includes("localhost") ? "http" : "https");
   const origin = fwdHost
     ? `${proto}://${fwdHost}`
-    : process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || "https://soulmate-navy.vercel.app";
+    : process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || "https://soulmate-beryl.vercel.app";
   const cleanOrigin = origin.replace(/\/+$/, "");
 
   const psScript = `

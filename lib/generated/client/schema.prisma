@@ -486,7 +486,7 @@ model SystemSettings {
   abuAdelPhone  String @default("01557879033")
   hotline       String @default("01557879033")
   whatsapp      String @default("01557879033")
-  haliyomakUrl  String @default("https://soulmate-cafe.vercel.app")
+  haliyomakUrl  String @default("https://soulmate-beryl.vercel.app")
   facebookUrl   String @default("https://www.facebook.com/hashtag/soulmate_cafe")
 
   serviceChargePercent   Float   @default(0.0)

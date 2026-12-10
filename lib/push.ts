@@ -42,7 +42,7 @@ export async function getVapidConfig(): Promise<VapidConfig> {
   const envPrivate = (process.env.VAPID_PRIVATE_KEY || "")
     .replace(/[\r\n\s]+/g, "")
     .trim();
-  const subject = (process.env.VAPID_SUBJECT || "mailto:admin@abuadel-soulmate.vercel.app").trim();
+  const subject = (process.env.VAPID_SUBJECT || "mailto:admin@soulmate-beryl.vercel.app").trim();
 
   if (envPublic && envPrivate) {
     cachedVapid = { publicKey: envPublic, privateKey: envPrivate, subject };
